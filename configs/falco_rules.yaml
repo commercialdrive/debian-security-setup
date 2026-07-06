@@ -1,0 +1,45 @@
+# Falco Custom Rules for Rootkit/Malware Detection
+- rule: Unauthorized Kernel Module Loading
+  desc: Detects loading of kernel modules (common rootkit tactic)
+  condition: >
+    evt.type=load_kernel_module and not user_known_activities
+  output: >
+    Kernel module loaded (user=%user.name command=%proc.cmdline module=%evt.arg.name)
+  priority: CRITICAL
+  tags: [rootkit, kernel]
+
+- rule: Suspicious Process Execution
+  desc: Detects execution of suspicious processes (e.g., in /tmp, /var/tmp)
+  condition: >
+    evt.type=execve and (fd.directory in ("/tmp", "/var/tmp", "/dev/shm") or
+    proc.name in ("nc", "netcat", "wget", "curl", "python", "perl", "bash", "sh") and not user_known_activities)
+  output: >
+    Suspicious process executed (user=%user.name command=%proc.cmdline parent=%proc.pname)
+  priority: WARNING
+  tags: [malware, process]
+
+- rule: Hidden File Creation
+  desc: Detects creation of hidden files (common malware tactic)
+  condition: >
+    evt.type=open and fd.name glob ".*" and (evt.arg.flags contains "O_CREAT" or evt.arg.flags contains "O_WRONLY")
+  output: >
+    Hidden file created (user=%user.name file=%fd.name command=%proc.cmdline)
+  priority: WARNING
+  tags: [malware, file]
+
+- rule: Unauthorized Network Connection
+  desc: Detects outgoing connections to known malicious IPs
+  condition: >
+    evt.type=connect and not fd.sip in (known_good_ips) and fd.sip in (malicious_ips)
+  output: >
+    Outbound connection to malicious IP (user=%user.name command=%proc.cmdline ip=%fd.sip)
+  priority: CRITICAL
+  tags: [network, malware]
+
+# Add known good IPs (e.g., Rogers DNS, update servers)
+- list: known_good_ips
+  items: ["1.1.1.1", "8.8.8.8", "64.71.255.198"]  # Rogers DNS, Cloudflare, Google
+
+# Add known malicious IPs (example)
+- list: malicious_ips
+  items: ["1.2.3.4", "5.6.7.8"]  # Replace with actual malicious IPs

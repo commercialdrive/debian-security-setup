@@ -1,0 +1,30 @@
+[DEFAULT]
+bantime = 1h
+findtime = 10m
+maxretry = 3
+backend = auto
+usedns = warn
+
+[sshd]
+enabled = true
+port = ssh
+filter = sshd
+logpath = /var/log/auth.log
+maxretry = 3
+bantime = 1h
+
+[sshd-ddos]
+enabled = true
+port = ssh
+filter = sshd-ddos
+logpath = /var/log/auth.log
+maxretry = 5
+bantime = 1h
+
+[clamav]
+enabled = true
+port = 3310
+filter = clamav
+logpath = /var/log/clamav/clamd.log
+maxretry = 3
+bantime = 1h

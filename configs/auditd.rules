@@ -1,0 +1,32 @@
+# Monitor critical system files
+-w /etc -p wa -k system_files
+-w /bin -p wa -k system_files
+-w /sbin -p wa -k system_files
+-w /usr/bin -p wa -k system_files
+-w /usr/sbin -p wa -k system_files
+-w /lib -p wa -k system_files
+-w /lib64 -p wa -k system_files
+-w /boot -p wa -k system_files
+
+# Monitor kernel module loading
+-w /sbin/insmod -p x -k kernel_modules
+-w /sbin/rmmod -p x -k kernel_modules
+-w /sbin/modprobe -p x -k kernel_modules
+
+# Monitor sudo and su
+-w /usr/bin/sudo -p x -k privilege_escalation
+-w /usr/bin/su -p x -k privilege_escalation
+
+# Monitor SSH
+-w /usr/sbin/sshd -p wa -k ssh_activity
+-w /etc/ssh/sshd_config -p wa -k ssh_config
+
+# Monitor cron jobs
+-w /etc/cron* -p wa -k cron_jobs
+-w /var/spool/cron -p wa -k cron_jobs
+
+# Monitor user additions/removals
+-w /etc/passwd -p wa -k user_changes
+-w /etc/shadow -p wa -k user_changes
+-w /etc/group -p wa -k user_changes
+-w /etc/sudoers -p wa -k user_changes
